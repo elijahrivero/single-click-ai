@@ -36,19 +36,25 @@ app = FastAPI(
 
 @app.on_event("startup")
 def _on_startup() -> None:
-    start_scheduler()
+    # Background schedulers are unreliable on Vercel serverless.
+    if not os.getenv("VERCEL"):
+        start_scheduler()
 
 
 @app.on_event("shutdown")
 def _on_shutdown() -> None:
-    stop_scheduler()
+    if not os.getenv("VERCEL"):
+        stop_scheduler()
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "https://single-click-ai.vercel.app",
+        "https://single-click-ai-frontend.vercel.app",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -509,6 +515,9 @@ def update_social_settings(payload: SocialSettingsRequest):
 
 @app.get("/api/v1/schedule")
 def get_schedule():
+    # On serverless, process due posts whenever the schedule is fetched.
+    if os.getenv("VERCEL"):
+        process_due_posts()
     return {"status": "success", "posts": list_posts(), "social": posting_status()}
 
 

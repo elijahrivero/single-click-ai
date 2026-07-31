@@ -9,7 +9,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+DATA_DIR = Path(
+    os.getenv(
+        "DATA_DIR",
+        "/tmp/single-click-ai-data" if os.getenv("VERCEL") else str(Path(__file__).resolve().parent / "data"),
+    )
+)
 SCHEDULE_FILE = DATA_DIR / "scheduled_posts.json"
 SETTINGS_FILE = DATA_DIR / "social_settings.json"
 

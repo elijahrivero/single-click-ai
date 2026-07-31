@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE = "http://127.0.0.1:8000";
+const BASE = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export async function generateContent(payload) {
   const { data } = await axios.post(`${BASE}/api/v1/generate`, payload);
@@ -55,7 +55,7 @@ export function apiErrorMessage(err) {
 
   if (!err.response && (err.code === "ERR_NETWORK" || err.message === "Network Error")) {
     detail =
-      "Cannot reach the backend at http://127.0.0.1:8000. Start it with: uvicorn main:app --host 127.0.0.1 --port 8000";
+      `Cannot reach the API at ${BASE}. Check that the backend is deployed and VITE_API_URL is set.`;
   }
 
   return typeof detail === "string" ? detail : JSON.stringify(detail);
